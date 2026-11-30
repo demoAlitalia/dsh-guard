@@ -874,24 +874,25 @@ console.log('\n--- noise fixes (remote scope, read-only externals, sinks, archiv
   const asked = await runGate({});
   ok(asked.kind === 'ask', 'the default askMode still asks');
 
-  // 6. statusRouteAuth: a local single-user install can read the page from a plain browser tab;
-  //    the default keeps the host-connection fence. The action route is never relaxed.
-  const statusRoute = async (auth) => {
+  // 6. The status page has no unauthenticated mode: a legacy `statusRouteAuth: "local"` config must
+  //    not open it, and a missing host connection fails closed (503).
+  const statusRoute = async (extra) => {
     const routes = [];
     apply({ on: () => {}, inject: (deps, cb) => { if (deps[0] === 'webServer') cb({ webServer: { register: (r) => routes.push(r) } }); } },
-      { stateDir: mkdtempSync(join(tmpdir(), 'dg-route-')), auditLog: join(tmpdir(), 'dg-route-' + Date.now() + '.jsonl'), loadMarker: '', statusRouteAuth: auth });
+      { stateDir: mkdtempSync(join(tmpdir(), 'dg-route-')), auditLog: join(tmpdir(), 'dg-route-' + Date.now() + '.jsonl'), loadMarker: '', ...extra });
     const handler = routes.find((r) => r.path === '/dsh-guard/status').handler;
     const res = { status: 0, body: '', writeHead(s) { this.status = s; }, end(b) { this.body = String(b); } };
     handler({ url: '/dsh-guard/status?format=json', headers: { host: '127.0.0.1:1' } }, res);
     return res;
   };
-  ok((await statusRoute('local')).status === 200, 'statusRouteAuth=local serves the read-only page to a plain request');
-  ok((await statusRoute('connection')).status === 503, 'the default fences the page when no host connection is available');
+  ok((await statusRoute({ statusRouteAuth: 'local' })).status === 503, 'a legacy statusRouteAuth=local no longer opens the status page');
+  ok((await statusRoute({})).status === 503, 'a missing host connection fails the status page closed');
 
-  // 8. the two live keys follow the config file without a restart
+  // 8. askMode follows the config file without a restart; the removed statusRouteAuth key cannot
+  //    reopen the page.
   const liveDir = mkdtempSync(join(tmpdir(), 'dg-live-'));
   const liveCfgPath = join(liveDir, 'dsh-guard.json');
-  writeFileSync(liveCfgPath, JSON.stringify({ askMode: 'ask', statusRouteAuth: 'connection' }));
+  writeFileSync(liveCfgPath, JSON.stringify({ askMode: 'ask' }));
   const liveRegs = [];
   const liveRoutes = [];
   apply({ on: (e, l) => liveRegs.push({ e, l }), inject: (deps, cb) => { if (deps[0] === 'webServer') cb({ webServer: { register: (r) => liveRoutes.push(r) } }); } },
@@ -904,13 +905,13 @@ console.log('\n--- noise fixes (remote scope, read-only externals, sinks, archiv
   ok(liveVerdict.kind === 'deny' && /askMode=deny/.test(liveVerdict.reason), 'a saved askMode takes effect on the next call, no restart');
   const liveRes = { status: 0, writeHead(s) { this.status = s; }, end() {} };
   liveStatus({ url: '/dsh-guard/status', headers: { host: '127.0.0.1:1' } }, liveRes);
-  ok(liveRes.status === 200, 'a saved statusRouteAuth=local opens the page on the next request, no restart');
+  ok(liveRes.status === 503, 'a saved statusRouteAuth=local cannot open the page: host auth is mandatory');
 
-  // 9. additionalRoots is a list, and statusRouteAuth normalizes
+  // 9. additionalRoots is a list; statusRouteAuth is no longer a supported knob.
   ok(judge({ ...base, toolName: 'pwsh', sessionWorkspace: SESSION, additionalRoots: ['D:\\a', 'D:\\b'], command: "Set-Content -LiteralPath 'D:\\b\\x.txt' -Value 1" }).decision === 'allow',
     'additionalRoots accepts several roots');
-  ok(configOf({}).statusRouteAuth === 'connection' && configOf({ statusRouteAuth: 'local' }).statusRouteAuth === 'local',
-    'statusRouteAuth normalizes to connection or local');
+  ok(configOf({}).statusRouteAuth === undefined,
+    'statusRouteAuth is no longer a supported knob (host auth is mandatory)');
 
   console.log(localFail === 0 ? '  (all noise-fix checks passed)' : '  (' + localFail + ' noise-fix checks failed)');
 }

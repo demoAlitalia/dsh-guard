@@ -1,8 +1,8 @@
 {
   "name": "dsh-guard",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "source": "lib/index.mjs",
-  "sha256": "1769309f97280a1edd7bd51f0efaf607a5959a9516e7845eeb47642042641048",
+  "sha256": "ef0f9369f85a5a33977dfeacf8a1e78db90a6be6392b6d24aaafb799817319c0",
   "checks": 245,
   "note": "Recorded for the revision whose offline matrix passes. The installer verifies lib/index.mjs against this hash before copying it into a profile, and fails when the file has been edited without re-running the tests. Regenerate with: node scripts/sync-source.mjs --record then --record-verified --checks <n>"
 }

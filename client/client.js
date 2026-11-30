@@ -89,7 +89,6 @@ window.__ModuleLoader__.load({
                 statusLine: e.statusLine === 'brief' ? 'brief' : (e.statusLine === false ? 'false' : 'true'),
                 gating: e.gating !== false,
                 askMode: e.askMode === 'deny' ? 'deny' : 'ask',
-                statusRouteAuth: e.statusRouteAuth === 'local' ? 'local' : 'connection',
                 additionalRoots: (e.additionalRoots || []).join(', '),
                 extraGatedTools: (e.extraGatedTools || []).join(', '),
                 rememberApproved: !!(e.rememberApproved && e.rememberApproved.enabled),
@@ -127,7 +126,6 @@ window.__ModuleLoader__.load({
             statusLine: form.statusLine === 'brief' ? 'brief' : (form.statusLine === 'false' ? false : true),
             gating: form.gating,
             askMode: form.askMode === 'deny' ? 'deny' : 'ask',
-            statusRouteAuth: form.statusRouteAuth === 'local' ? 'local' : 'connection',
             // Accept commas, semicolons or one entry per line: paths contain backslashes but never
             // those separators, so splitting on them is safe.
             additionalRoots: String(form.additionalRoots || '').split(/[\n,;]+/).map(function (s) { return s.trim(); }).filter(Boolean),
@@ -309,13 +307,6 @@ window.__ModuleLoader__.load({
               value: form ? form.additionalRoots : '',
               onChange: function (ev) { setForm(Object.assign({}, form, { additionalRoots: ev.target.value })); },
             }),
-            h('span', null, '状态页访问'),
-            h('select', {
-              value: form ? form.statusRouteAuth : 'connection',
-              onChange: function (ev) { setForm(Object.assign({}, form, { statusRouteAuth: ev.target.value })); },
-            },
-            h('option', { value: 'connection' }, '仅 app 连接（默认）'),
-            h('option', { value: 'local' }, '本地浏览器可读（只读页）')),
             h('label', { className: 'gn-row' },
               h('input', {
                 type: 'checkbox',

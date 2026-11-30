@@ -3,6 +3,27 @@
 All notable changes to dsh-guard. Versions follow [Semantic Versioning](https://semver.org/); the
 plugin's own version appears in the `install.ps1` banner and in `-Status` output.
 
+## 0.7.6 — 2026-11-30
+
+### Security — host authentication is no longer optional for the status page
+
+`/dsh-guard/status` exposes the audit ledger, recent targets and judged sessions. 0.7.5 let a
+`statusRouteAuth: "local"` config open it to a plain browser tab; on a DSH instance that listens beyond
+loopback, that published the audit surface together with the listening address. The option is removed:
+both `/dsh-guard/status` and `/dsh-guard/action` now always call the host's
+`ctx.connection.requestRejection(request)` and fail closed (`401`/`403`, or `503` when the connection
+service is absent). A leftover `statusRouteAuth` key is ignored as an unknown field.
+
+### Fixed
+
+- The settings section no longer offers "状态页访问"; the status page is opened through the app's
+  authenticated browser session (the link control from 0.7.3/0.7.4).
+
+### Tests
+
+The three `statusRouteAuth` checks now assert the opposite: a legacy `local` config cannot open the
+page, and a missing host connection stays `503` (245 checks, unchanged).
+
 ## 0.7.5 — 2026-11-26
 
 ### Added — localization

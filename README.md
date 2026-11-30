@@ -204,7 +204,6 @@ All keys are optional; the defaults are what the installer writes.
 | `auditMaxBytes` | integer | `8000000` | Rotate the ledger at this size; a `rotation` row marks the new file. |
 | `auditKeep` | integer | `3` | Rotated copies to keep (`guard-audit.jsonl.1` … `.N`). |
 | `loadMarkerKeep` | integer | `20` | Load-receipt blocks to keep (one block per `apply()`). |
-| `statusRouteAuth` | `"connection"` / `"local"` | `connection` | Who may read the read-only status page; the action route stays fenced either way. |
 | `askMode` | `"ask"` / `"deny"` | `ask` | What an escalation does: ask, or refuse with the same reason. Use `deny` where approvals are disabled — an ask is auto-rejected there and reads as an approval error. |
 | `rememberApproved` | `{ enabled, ttlSeconds }` | `{ false, 900 }` | Opt-in: remember an **exact** command + scope after it was approved **and executed**, for the TTL. |
 | `extraGatedTools` | array of tool names | `[]` | Tools beyond `pwsh`/`write`/`edit` that get the scope check (`run_code`, …). Ungated mutating-looking tools are logged once as `untracked-tool`. |
@@ -213,9 +212,9 @@ All keys are optional; the defaults are what the installer writes.
 | `configFile` | absolute path | unset | Read settings from this JSON file. Inline keys win field by field. |
 
 Editing configuration: change `<profile>\cordis.patch.yml` (or `dsh-guard.json` if you installed with
-`-UseConfigFile`) and **restart dsh**. Exception: `statusRouteAuth` and `askMode` are re-read when the
-JSON file changes, so those two take effect on the next request or call. Changing only the plugin
-*body* still needs a restart, because the module is imported at startup.
+`-UseConfigFile`) and **restart dsh**. Exception: `askMode` is re-read when the JSON file changes, so it
+takes effect on the next call. Changing only the plugin *body* still needs a restart, because the
+module is imported at startup.
 
 ## Using it
 
